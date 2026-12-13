@@ -66,7 +66,7 @@ CHECK 不是同一个会话再问一遍"你做完了吗"。它是一个独立的
 
 ### 安装
 
-需要 **OpenCode 2.x**（当前验证于 2.2.5 / 2.2.6）。OpenCode 1.x 请留在 `@yibener/ralph-flow@2`。
+需要 **OpenCode 2.x**（当前验证于 2.5.1）。OpenCode 1.x 请留在 `@yibener/ralph-flow@2`。
 
 ```bash
 opencode plugin add @yibener/ralph-flow
@@ -205,7 +205,7 @@ flowchart LR
 
 | ralph-flow | OpenCode | 说明 |
 |---|---|---|
-| **3.x** | **2.x**（验证于 2.2.5 / 2.2.6） | 当前版本，`latest` 指向它 |
+| **3.x** | **2.x**（当前验证于 2.5.1；3.0.0 验证于 2.2.5 / 2.2.6） | 当前版本，`latest` 指向它 |
 | 2.11.x | 1.x | 旧版。OpenCode 1.x 用户请锁定 `@yibener/ralph-flow@2` |
 
 两个大版本的插件模型不兼容：3.x 的入口是 `Plugin.define({ id, setup })`，装到 1.x 上不会生效；反之 2.x 也拒绝加载 1.x 形态的入口。

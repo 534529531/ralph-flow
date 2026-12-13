@@ -46,7 +46,7 @@ flowchart TD
 4. 驱动器通过 `session.idle` 事件检测标记
 
 **CHECK 阶段**（独立会话）：
-1. 驱动器构建步骤的检查提示词，拉起一个全新的验证会话（`ralph-check` agent：`edit: deny` + `bash: allow`）
+1. 驱动器构建步骤的检查提示词，拉起一个全新的验证会话（`ralph-check` agent：`edit: deny` + `shell`/`bash`: `allow`）
 2. 验证者自主探索项目，按检查依据评估工作成果 —— 它完全没看过 DO 阶段的对话
 3. 在最后一行返回 `<promise-check>true</promise-check>` 或 `<promise-check>false</promise-check>`
 4. 引擎处理结果，要么推进（`on_pass`），要么带失败原因重试（`on_fail`）
@@ -87,12 +87,12 @@ CHECK 阶段默认用 `ralph-check` agent：
 | 权限 | 配置 | 说明 |
 |------|------|------|
 | `edit` | `deny` | **唯一的硬约束**。验证者不能改代码/测试/配置——这条挡住"善意帮修"主路径 |
-| `bash` | `allow` | **全开**。测试、构建、lint、查看历史……用什么工具链都行（pnpm/bun/mvn/mix 不会被白名单挡），与 opencode 内置 `plan`/`explore` agent 同形 |
+| `shell` / `bash` | `allow` | **全开**。测试、构建、lint、查看历史……用什么工具链都行（pnpm/bun/mvn/mix 不会被白名单挡），与 opencode 内置 `plan`/`explore` agent 同形。OpenCode 2.5 起工具动作名是 `shell`，旧版 `bash` 由 host 自动映射 |
 | `external_directory` | `allow` | 可读取启动时声明的 `extra_dirs`（项目外的源材料） |
 
-**为什么不靠 bash 白名单**：白名单覆盖不全生态（pnpm/bun/mvn/mix…），而且它根本防不住篡改——`npm test` 这种必然放行的命令里跑的脚本想改什么就改什么。真正能挡住篡改的是 `edit: deny`（直接编辑路径）+ 系统提示词（行为约束）。改 bash 子进程的副作用（缓存、构建产物）不算"验证者修改了文件"，不影响判定。
+**为什么不靠 shell 白名单**：白名单覆盖不全生态（pnpm/bun/mvn/mix…），而且它根本防不住篡改——`npm test` 这种必然放行的命令里跑的脚本想改什么就改什么。真正能挡住篡改的是 `edit: deny`（直接编辑路径）+ 系统提示词（行为约束）。shell 子进程的副作用（缓存、构建产物）不算"验证者修改了文件"，不影响判定。
 
-插件用两种方式注册 `ralph-check` agent —— 通过 `config` hook 在内存里注册，以及在全局 `~/.config/opencode/agent/` 写一份文件（不碰你的项目）—— 无需手动配置。
+插件启动时把 `ralph-check` agent 写到全局 `~/.config/opencode/agent/` 并调用 `agent.reload()` 热加载（不碰你的项目）—— 无需手动配置。
 
 如需覆盖，在工作流 YAML 中指定：
 
@@ -196,7 +196,7 @@ flowchart LR
 | 事件 | 触发时机 | 动作 |
 |------|----------|------|
 | `session.idle` | 会话响应结束 | 检测 done 标记，驱动工作流 / 保活 |
-| `session.compacted` | 上下文被压缩 | 用缓存的 DO 提示词重新驱动 |
+| `session.compaction.ended` | 上下文压缩完成（2.1+；旧版 `session.compacted` 仍兼容） | 用缓存的 DO 提示词重新驱动 |
 | `session.error`（aborted） | 用户中断了运行 | 暂停实例 |
 | `session.deleted` | 会话被删除 | 暂停实例（变成孤儿） |
 

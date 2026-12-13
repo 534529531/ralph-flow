@@ -81,7 +81,11 @@ export async function handleOpenCodeEvent(
 
   const reachedIdle =
     event.type === "session.idle" ||
+    // OpenCode 2.1 removed `session.compacted` in favour of the compaction
+    // lifecycle events. Keep the old name for older 2.x hosts and accept the
+    // completion event on hosts that already dropped it.
     event.type === "session.compacted" ||
+    event.type === "session.compaction.ended" ||
     event.type === "session.execution.succeeded" ||
     (event.type === "session.status" && event.data?.status?.type === "idle");
   if (reachedIdle) {
