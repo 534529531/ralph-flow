@@ -25,7 +25,12 @@ describe("OpenCode V2 event bridge", () => {
     mocks.isCheckSession.mockReturnValue(false);
   });
 
-  it.each(["session.idle", "session.compacted", "session.execution.succeeded"])(
+  it.each([
+    "session.idle",
+    "session.compacted", // removed in 2.1; kept for older 2.x hosts
+    "session.compaction.ended", // current compaction completion event
+    "session.execution.succeeded",
+  ])(
     "drives the same idle path for %s",
     async (type) => {
       await handleOpenCodeEvent({ type, data: { sessionID: "ses_owner" } }, client, engine);

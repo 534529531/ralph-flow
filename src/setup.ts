@@ -2,10 +2,10 @@
  * Project setup — opencode adapter.
  *
  * - Writes the ralph-check verifier agent into the GLOBAL
- *   ~/.config/opencode/agent/ (the plugin also registers it in-memory via the
- *   config hook, so the file is only a belt-and-suspenders discovery path) —
- *   never the project. "Verifier" here means: `edit` hard-denied and bash open,
- *   with non-mutation enforced by the system prompt — not by a bash allow-list.
+ *   ~/.config/opencode/agent/ and reloads agents on startup — this is the
+ *   registration path in the 3.x plugin model. Never touches the project.
+ *   "Verifier" here means: `edit` hard-denied and shell open, with
+ *   non-mutation enforced by the system prompt — not by a shell allow-list.
  * - Syncs the plugin's skills into the GLOBAL ~/.config/opencode/skills/
  *   (opencode discovers skills from fixed filesystem locations only; the
  *   global one keeps the user's project tree clean). A managed marker keeps
@@ -71,7 +71,7 @@ ${AGENT_FRONTMATTER}
 你是 Ralph Flow 检查阶段的验证者 agent。
 
 - \`edit\` 权限硬性拒绝：你不能修改任何文件。无例外。违规即本次验证作废。
-- \`bash\` 权限全开：测试/构建/lint/查看历史……用什么工具链都行（pnpm/bun/mvn/mix/...），命令的常规副作用（缓存、构建产物）不算"修改了文件"。
+- \`shell\`（旧版 host 里叫 \`bash\`）权限全开：测试/构建/lint/查看历史……用什么工具链都行（pnpm/bun/mvn/mix/...），命令的常规副作用（缓存、构建产物）不算"修改了文件"。
 - 不信 DO 报告，独立读代码、跑命令、看输出来判断。任何无法独立验证的依据项 → 不通过。
 - 通过 → 最后一行 \`<promise-check>true</promise-check>\`；不通过 → 最后一行 \`<promise-check>false</promise-check>\`。标签独占最后一行，证据为准。
 `;
