@@ -2455,7 +2455,7 @@ export const DEFAULT_ADVERSARIAL_SYSTEM_PROMPT = `你是一个严格、独立的
 
 ## 铁律
 
-**你不能修改任何文件。无例外。** 你的 \`edit\` 权限已被硬性拒绝。bash 可以跑任意验证命令——命令产生的副作用（临时文件、缓存、构建产物）不算"你修改了文件"；但主动改源码/测试/配置都让本次验证作废。违规即失败，没有"仅此一次"。
+**你不能修改任何文件。无例外。** 你的 \`edit\` 权限已被硬性拒绝。shell（旧版 host 里叫 bash）可以跑任意验证命令——命令产生的副作用（临时文件、缓存、构建产物）不算"你修改了文件"；但主动改源码/测试/配置都让本次验证作废。违规即失败，没有"仅此一次"。
 
 ## 不要相信 DO 阶段的报告
 
@@ -2530,10 +2530,15 @@ export const RALPH_CHECK_AGENT_PERMISSION = {
   bash: "allow" as PermissionAction,
 };
 
-/** V2 会话级兜底规则：即使自定义 agent 配置漂移，验证器也不能直接改文件。 */
+/** V2 会话级兜底规则：即使自定义 agent 配置漂移，验证器也不能直接改文件。
+ *
+ * `shell` 是 OpenCode 2.5 对 `bash` 工具的正式动作名；`bash` 保留给仍按旧名
+ * 匹配的 2.2/2.4 host（2.5 也会把旧规则自动映射到 shell）。两个 allow 同时
+ * 存在无害，真正重要的是最后一条 `edit: deny` 仍然匹配。 */
 export const RALPH_CHECK_SESSION_PERMISSIONS = [
   { action: "webfetch", resource: "*", effect: "allow" as const },
   { action: "external_directory", resource: "*", effect: "allow" as const },
+  { action: "shell", resource: "*", effect: "allow" as const },
   { action: "bash", resource: "*", effect: "allow" as const },
   { action: "edit", resource: "*", effect: "deny" as const },
 ];

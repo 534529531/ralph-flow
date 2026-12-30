@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "fs";
 import path from "path";
 import os from "os";
-import { createEngine, type Platform, type Engine, RALPH_CHECK_AGENT_PERMISSION, shouldResetOnTransition, MANUAL_STEP_MARKER, MANUAL_GATE_APPROVED_MARKER } from "../engine.js";
+import { createEngine, type Platform, type Engine, RALPH_CHECK_AGENT_PERMISSION, RALPH_CHECK_SESSION_PERMISSIONS, shouldResetOnTransition, MANUAL_STEP_MARKER, MANUAL_GATE_APPROVED_MARKER } from "../engine.js";
 import { detectDoneTag, stripCodeBlocks, handleSessionIdle, __resetDrivingSessions } from "../driver.js";
 import { createTools } from "../tools.js";
 
@@ -34,6 +34,14 @@ describe("ralph-check verifier permissions", () => {
   it("keeps webfetch + extra_dirs open so the verifier can read out-of-tree material", () => {
     expect(RALPH_CHECK_AGENT_PERMISSION.webfetch).toBe("allow");
     expect(RALPH_CHECK_AGENT_PERMISSION.external_directory).toBe("allow");
+  });
+
+  it("adds the 2.5 shell action while keeping the legacy bash fallback", () => {
+    const effect = (action: string) =>
+      RALPH_CHECK_SESSION_PERMISSIONS.find((rule) => rule.action === action)?.effect;
+    expect(effect("shell")).toBe("allow");
+    expect(effect("bash")).toBe("allow"); // pre-2.5 hosts still match this name
+    expect(effect("edit")).toBe("deny"); // the real mutation gate must stay last
   });
 });
 

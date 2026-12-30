@@ -173,7 +173,7 @@ steps:
 
 ### `adversarial_check`
 
-配置独立验证会话。默认 CHECK 阶段用 `ralph-check` agent（`edit: deny` 硬约束不修改 + `bash` 全开可执行任何验证命令）和它的默认模型。可自定义其中任意项：
+配置独立验证会话。默认 CHECK 阶段用 `ralph-check` agent（`edit: deny` 硬约束不修改 + `shell`/`bash` 全开可执行任何验证命令）和它的默认模型。可自定义其中任意项：
 
 ```yaml
 adversarial_check:
@@ -192,7 +192,7 @@ adversarial_check:
 
 | 字段 | 说明 | 默认值 |
 |------|------|--------|
-| `agent` | 用哪个 agent 验证 | `ralph-check`（`edit: deny` + `bash: allow`） |
+| `agent` | 用哪个 agent 验证 | `ralph-check`（`edit: deny` + `shell`/`bash`: `allow`） |
 | `model` | `{providerID, modelID}` 对象或 `"provider/model"` 字符串 | 见下方「默认模型解析顺序」 |
 | `system_prompt` | 给检查者的额外 system prompt | 内置验证提示词 |
 | `timeout_ms` | 检查超时（毫秒，上限 `3600000`） | `1800000`（30 分钟） |

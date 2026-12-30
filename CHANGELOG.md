@@ -2,6 +2,21 @@
 
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 3.1.0 (2026-12-13)
+
+### 适配
+- **升级到 OpenCode 2.5.1**：`@opencode/plugin` / `@opencode/client` 从 2.2.6 升到 2.5.1。核心状态机、工具、命令和验证器接口在 2.x 内保持兼容，无需重写入口形状。
+- **压缩事件迁移**：OpenCode 2.1 移除了 `session.compacted`，改为压缩生命周期事件。事件桥现在监听 `session.compaction.ended` 并继续走 idle 路径；旧的 `session.compacted` 保留兼容（`src/index.ts`、`src/__tests__/v2-events.test.ts`）。
+- **验证者 shell 权限**：OpenCode 2.5 把工具动作名从 `bash` 改为 `shell`。会话级兜底权限同时包含 `shell: allow` 和 `bash: allow`，旧的 agent 文件 `permission.bash` 仍会被 host 自动迁移；`edit: deny` 保持不变。
+- 文档同步：README 验证版本、工作原理事件表、自定义工作流与验证者权限说明更新到 2.5.1 / `shell`。
+
+### 验证
+- `npx tsc --noEmit` 干净。
+- `npm test`：19 个测试文件 / 286 条断言全绿。
+- `npm run build` 成功。
+- **OpenCode 2.5.1 真机 e2e**（`@opencode/cli` 2.5.1）：插件从本地目录加载，`ralph-check` agent 注册成功（`edit: deny` + `shell: allow`）；`ralphflow_list` 可见 `e2e`/`loop`/`spec`；`ralphflow_start` → DO 写 `hello.txt` → 独立验证者返回 `<promise-check>true</promise-check>` → 工作流完成并归档报告（`reports/e2e-...-final-report.md`，失败次数 0）。
+- 同一 2.5.1 环境另跑通两条关键路径：`check_voting` 2/2 验证者并行通过；`reset: true` 在步骤边界创建新会话、转移所有权并在新会话完成第二步骤（日志含 `context_reset`，最终报告失败次数 0）。单一 `e2e` 工作流在 2.4.5 上也跑通，作为回归对照。
+
 ## 3.0.0 (2026-11-10)
 
 > **兼容性断裂**：本版本只支持 **OpenCode 2.x**。仍在使用 OpenCode 1.x 的用户请继续使用 `@yibener/ralph-flow@2`（2.11.x），不要升级到 3.x——两者的插件模型不兼容。
